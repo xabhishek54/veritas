@@ -8,12 +8,21 @@ from sqlalchemy import engine_from_config, pool
 from app.core.config import get_settings
 from app.db.base import Base
 from app.db.models import (  # noqa: F401
+    AgentOutputModel,
+    AuditEventModel,
     CompanyModel,
     DatasetManifestModel,
     FinancialFactModel,
+    ForecastModel,
     IngestionQuarantineModel,
     NewsItemModel,
+    PortfolioModel,
+    PortfolioPositionModel,
     PriceObservationModel,
+    ResearchClaimModel,
+    ResearchRunModel,
+    SealedOutcomeModel,
+    ShockRunModel,
     SourceDocumentModel,
     SourcePassageModel,
 )

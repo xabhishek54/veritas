@@ -23,30 +23,32 @@ Ordered implementation plan derived from [`AGENTS.md`](AGENTS.md) and [`docs/`](
 
 ## Phase 2 — Evidence, Documents & Analytics (Day 2)
 - [ ] Build final canonical ingestion adapters for actual organiser dataset files (after Phase 0).
-- [ ] Persist `source_documents`, `source_passages` (stable `<source_id>-P0001` IDs, content hashes), `financial_facts`, and `news_items`.
-- [ ] Enforce central `DataAccessPolicy` / cutoff-aware context service across all queries and keep sealed outcomes isolated.
-- [ ] Implement deterministic financial and technical analytics (`app/analytics/`) with source-window and version metadata.
-- [ ] Implement `GET /api/v1/sources/{source_id}/passages/{passage_id}` and evidence explorer UI.
+- [x] Persist `source_documents`, `source_passages` (stable `<source_id>-P0001` IDs, content hashes), `financial_facts`, and `news_items` (migration `0002_evidence_analytics` + synthetic fixture expansion).
+- [x] Enforce central `DataAccessPolicy` / cutoff-aware context service across all queries and keep sealed outcomes isolated.
+- [x] Implement deterministic financial and technical analytics (`app/analytics/`) with source-window and version metadata.
+- [x] Implement deterministic evidence verification and manipulation/prompt-injection checks (`app/evidence/`).
+- [x] Implement `GET /api/v1/companies/{company_code}/analytics`, `GET /api/v1/sources/passages`, `GET /api/v1/sources/{source_id}/passages/{passage_id}`, and Evidence Explorer UI.
 
 ## Phase 3 — Multi-Agent Research Workflow & Security (Day 3)
-- [ ] Implement `LLMProvider` interface, `MockProvider` deterministic fixture adapter, and real provider adapter.
-- [ ] Create versioned prompt templates (`app/ai/prompts/`) with untrusted-source isolation delimiters.
-- [ ] Implement Fundamental, Technical, and News/Macro analysts (`AnalystOutput`).
-- [ ] Implement deterministic + LLM-assisted Evidence Verifier (`VERIFIED`, `PARTIALLY_SUPPORTED`, `UNSUPPORTED`, `CONTRADICTED`, `UNVERIFIED`, `NOT_APPLICABLE`).
-- [ ] Implement Red-Team assessment (duplicate/rumour quarantine, contradiction checks, prompt-injection resistance).
-- [ ] Implement Bull/Bear debate and Judge synthesis (`JudgeOutput`) in LangGraph (`QUEUED -> RUNNING -> VALIDATING -> COMPLETED | COMPLETED_WITH_WARNINGS | FAILED`).
-- [ ] Implement `POST /api/v1/research`, `GET /api/v1/research/{run_id}`, `GET /api/v1/research/{run_id}/report`, `GET /api/v1/research/{run_id}/evidence`, `GET /api/v1/research/{run_id}/agents`.
+- [x] Implement `LLMProvider` interface, `MockProvider` deterministic fixture adapter, and OpenAI-compatible provider adapter.
+- [x] Create versioned prompt templates (`app/ai/prompts/`) with untrusted-source isolation delimiters.
+- [x] Implement Fundamental, Technical, and News/Macro analysts (`AnalystOutput`).
+- [x] Implement deterministic Evidence Verifier (`VERIFIED`, `PARTIALLY_SUPPORTED`, `UNSUPPORTED`, `CONTRADICTED`, `UNVERIFIED`, `NOT_APPLICABLE`).
+- [x] Implement Red-Team assessment (duplicate/rumour quarantine, contradiction checks, prompt-injection resistance).
+- [x] Implement Bull/Bear debate and Judge synthesis (`JudgeOutput`) in LangGraph (`QUEUED -> RUNNING -> VALIDATING -> COMPLETED | COMPLETED_WITH_WARNINGS | FAILED`).
+- [x] Implement `POST /api/v1/research`, `GET /api/v1/research`, `GET /api/v1/research/{run_id}`, `GET /api/v1/research/{run_id}/report`, `GET /api/v1/research/{run_id}/evidence`, `GET /api/v1/research/{run_id}/agents` and frontend UI integration.
 
 ## Phase 4 — Forecasting & Paper Portfolio (Day 4)
-- [ ] Confirm official forecast target, horizon, and benchmark convention.
-- [ ] Implement walk-forward feature builder and scikit-learn baseline model (strictly pre-cutoff).
-- [ ] Implement exact `brier_score` and calibration metrics.
-- [ ] Implement immutable forecast commitments with idempotency key `(research_run_id, forecast_type, horizon_days, forecast_version)`.
-- [ ] Implement paper portfolio engine (inverse-volatility / equal-weight baseline, position & sector caps, explicit cash, independent constraint validation, risk & stress metrics).
-- [ ] Implement Forecast and Paper Portfolio API endpoints and UI pages.
+- [ ] Confirm official forecast target, horizon, and benchmark convention (provisional configurable defaults active pending Phase 0).
+- [x] Implement walk-forward feature builder and scikit-learn baseline model (strictly pre-cutoff) (`app/forecasting/baseline.py`).
+- [x] Implement exact `brier_score` and calibration metrics (`app/forecasting/metrics.py`).
+- [x] Implement immutable forecast commitments with idempotency key `(research_run_id, forecast_type, horizon_days, forecast_version)` and versioned revisions (`app/services/forecast_service.py`, `ForecastModel` update guard, `SealedOutcomeModel` evaluation boundary).
+- [x] Implement paper portfolio engine (inverse-volatility baseline, position & sector caps, explicit cash, independent constraint validation, historical replay risk & stress metrics) (`app/portfolio/`, `app/services/portfolio_service.py`).
+- [x] Implement Forecast and Paper Portfolio API endpoints and UI pages (`ForecastsPage.tsx`, `PortfolioPage.tsx`).
 
 ## Phase 5 — Market Shock Lab, Evaluation & Demo Readiness (Day 5)
-- [ ] Implement Market Shock Lab (`POST /api/v1/shocks`, `GET /api/v1/shocks/{shock_run_id}`) with controlled scenarios: genuine macro shock, false rumour, poisoned document (linked revision, original unchanged).
-- [ ] Implement evaluation service (`GET /api/v1/evaluations/summary`) behind sealed-outcome boundary.
-- [ ] Run full unit, integration, adversarial, and end-to-end test suite.
-- [ ] Finalise README setup/demo instructions and verify clean-start 5-minute demo flow.
+- [x] Implement Market Shock Lab (`GET /api/v1/shocks/scenarios`, `POST /api/v1/shocks`, `GET /api/v1/shocks`, `GET /api/v1/shocks/{shock_run_id}`) with controlled scenarios: genuine macro shock, false rumour, poisoned document (linked revision, original unchanged) (`app/services/shock_service.py`).
+- [x] Implement evaluation summary & decision replay services (`GET /api/v1/evaluations/summary`, `GET /api/v1/research/{run_id}/replay`) behind sealed-outcome boundary (`app/services/evaluation_service.py`).
+- [x] Implement `MarketShockPage.tsx` and `EvaluationPage.tsx` (`frontend/src/pages/`).
+- [x] Run full unit, integration, adversarial, and end-to-end test suite (33 backend pytest tests, ruff lint, 6 frontend Vitest tests, Vite build, live PostgreSQL API checks).
+- [ ] Finalise Phase 0 official dataset adapters & live browser demo walkthrough once organiser dataset drop is supplied.

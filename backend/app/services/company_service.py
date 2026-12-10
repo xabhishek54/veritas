@@ -9,8 +9,11 @@ from app.core.config import Settings
 from app.core.errors import AppError
 from app.db.models import (
     CompanyModel,
+    FinancialFactModel,
     IngestionQuarantineModel,
+    NewsItemModel,
     PriceObservationModel,
+    SourceDocumentModel,
 )
 from app.schemas.common import DatasetStatusResponse
 from app.schemas.company import (
@@ -228,6 +231,30 @@ def get_company_detail(
             or 0
         )
 
+    doc_stmt = select(func.count(SourceDocumentModel.source_id)).where(
+        SourceDocumentModel.dataset_version == manifest.dataset_version,
+        SourceDocumentModel.company_code == company.company_code,
+        SourceDocumentModel.available_at.is_not(None),
+    )
+    fact_stmt = select(func.count(FinancialFactModel.id)).where(
+        FinancialFactModel.dataset_version == manifest.dataset_version,
+        FinancialFactModel.company_code == company.company_code,
+        FinancialFactModel.available_at.is_not(None),
+    )
+    news_stmt = select(func.count(NewsItemModel.item_id)).where(
+        NewsItemModel.dataset_version == manifest.dataset_version,
+        NewsItemModel.company_code == company.company_code,
+        NewsItemModel.available_at.is_not(None),
+    )
+    if cutoff_at is not None:
+        doc_stmt = doc_stmt.where(SourceDocumentModel.available_at <= cutoff_at)
+        fact_stmt = fact_stmt.where(FinancialFactModel.available_at <= cutoff_at)
+        news_stmt = news_stmt.where(NewsItemModel.available_at <= cutoff_at)
+
+    docs_count = int(db.execute(doc_stmt).scalar_one() or 0)
+    facts_count = int(db.execute(fact_stmt).scalar_one() or 0)
+    news_count = int(db.execute(news_stmt).scalar_one() or 0)
+
     return CompanyDetailResponse(
         company_code=company.company_code,
         sector=company.sector,
@@ -240,6 +267,9 @@ def get_company_detail(
             earliest_price_at=min_dt,
             latest_price_at=max_dt,
             excluded_post_cutoff_prices=int(excluded_count),
+            documents_count=docs_count,
+            financial_facts_count=facts_count,
+            news_items_count=news_count,
         ),
     )
 

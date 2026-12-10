@@ -74,11 +74,13 @@ npm install
 npm run dev
 ```
 
+Open `http://localhost:5173` to access Dashboard, Company Research, Evidence Explorer, Forecasts, Paper Portfolio, Market Shock Lab, and Evaluation.
+
 ### 4. Tests & quality checks
 ```bash
-# Backend
+# Backend (33 unit, API, and adversarial tests + Ruff lint)
 cd backend && .venv/bin/pytest -v && .venv/bin/ruff check app tests
 
-# Frontend
+# Frontend (Vitest + TypeScript + Vite production build)
 cd frontend && npm test && npm run build
 ```

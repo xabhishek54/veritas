@@ -13,7 +13,8 @@ from app.schemas.company import (
     CompanyListResponse,
     PriceSeriesResponse,
 )
-from app.services import company_service
+from app.schemas.evidence import CompanyAnalyticsResponse
+from app.services import analytics_service, company_service
 
 router = APIRouter(prefix="/api/v1/companies", tags=["companies"])
 
@@ -61,3 +62,13 @@ def get_company_prices(
         date_to=to_dt,
         interval=interval,
     )
+
+
+@router.get("/{company_code}/analytics", response_model=CompanyAnalyticsResponse)
+def get_company_analytics(
+    company_code: str,
+    db: Annotated[Session, Depends(get_db)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> CompanyAnalyticsResponse:
+    """Return deterministic technical and fundamental analytics within cutoff."""
+    return analytics_service.get_company_analytics(db, settings, company_code)

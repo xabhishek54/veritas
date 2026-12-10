@@ -1,14 +1,40 @@
 """FastAPI application entry point."""
 
 import uuid
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import companies, dataset, health
+from app.api.routes import (
+    companies,
+    dataset,
+    evaluations,
+    forecasts,
+    health,
+    portfolio,
+    research,
+    shocks,
+    sources,
+)
 from app.core.config import get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
+from app.db.session import get_session_factory
+from app.services.research_service import mark_stale_runs_interrupted
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    settings = get_settings()
+    if settings.app_env != "test":
+        try:
+            with get_session_factory(settings.database_url)() as db:
+                mark_stale_runs_interrupted(db)
+        except Exception:
+            # Database may not be migrated yet during CLI/tooling imports.
+            pass
+    yield
 
 
 def create_app() -> FastAPI:
@@ -22,6 +48,7 @@ def create_app() -> FastAPI:
         description=(
             "Auditable, evidence-first multi-agent equity research desk (paper portfolio only)."
         ),
+        lifespan=lifespan,
     )
 
     app.add_middleware(
@@ -45,6 +72,12 @@ def create_app() -> FastAPI:
     app.include_router(health.router)
     app.include_router(dataset.router)
     app.include_router(companies.router)
+    app.include_router(sources.router)
+    app.include_router(research.router)
+    app.include_router(forecasts.router)
+    app.include_router(portfolio.router)
+    app.include_router(shocks.router)
+    app.include_router(evaluations.router)
 
     return app
 

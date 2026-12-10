@@ -23,11 +23,22 @@ class Settings(BaseSettings):
     llm_provider: str = "mock"
     llm_api_key: str = ""
     llm_model: str = ""
+    llm_base_url: str = "https://api.openai.com/v1"
+    llm_timeout_seconds: float = 30.0
     dataset_path: str = "./data"
     dataset_version: str = ""
     market_cutoff_at: datetime | None = None
     frontend_origins: str = "http://localhost:5173"
     log_level: str = "INFO"
+
+    # Provisional forecasting & paper-portfolio defaults (confirm via Phase 0 rules)
+    default_horizon_days: int = 28
+    benchmark_definition: str = "PROVISIONAL_EQUAL_WEIGHT_UNIVERSE"
+    return_convention: str = "SIMPLE_RETURN"
+    portfolio_capital: float = 1_000_000.0
+    portfolio_max_position_weight: float = 0.25
+    portfolio_max_sector_weight: float = 0.40
+    portfolio_risk_free_rate_annual: float = 0.0
 
     @field_validator("market_cutoff_at", mode="before")
     @classmethod
