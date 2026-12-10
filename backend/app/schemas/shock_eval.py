@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from app.forecasting.metrics import CalibrationBucket
 from app.schemas.common import UtcDatetime
@@ -13,7 +13,12 @@ from app.schemas.common import UtcDatetime
 class ShockScenarioDefinition(BaseModel):
     scenario_id: str
     title: str
-    category: Literal["GENUINE_MACRO_SHOCK", "FALSE_RUMOUR", "POISONED_DOCUMENT"]
+    category: Literal[
+        "GENUINE_MACRO_SHOCK",
+        "FALSE_RUMOUR",
+        "POISONED_DOCUMENT",
+        "CUSTOM_FEED_ITEM",
+    ]
     source_type: str
     description: str
     expected_handling: str
@@ -22,6 +27,29 @@ class ShockScenarioDefinition(BaseModel):
 class CreateShockRequest(BaseModel):
     research_run_id: str
     scenario_id: str
+    custom_title: str | None = Field(default=None, max_length=256)
+    custom_source_type: (
+        Literal[
+            "MACRO_RELEASE",
+            "OFFICIAL_FILING",
+            "ESTABLISHED_NEWS",
+            "PUBLISHER",
+            "SOCIAL_POST",
+            "UNKNOWN",
+        ]
+        | None
+    ) = None
+    custom_content: str | None = Field(default=None, max_length=8000)
+    custom_is_market_wide: bool = False
+
+    @model_validator(mode="after")
+    def _validate_custom_feed_item(self) -> CreateShockRequest:
+        if self.scenario_id == "CUSTOM_FEED_ITEM":
+            if not self.custom_content or not self.custom_content.strip():
+                raise ValueError(
+                    "custom_content must be non-empty when scenario_id is 'CUSTOM_FEED_ITEM'."
+                )
+        return self
 
 
 class CreateShockResponse(BaseModel):

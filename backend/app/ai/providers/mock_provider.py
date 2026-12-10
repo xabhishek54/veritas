@@ -348,18 +348,52 @@ class MockProvider:
                     )
                 )
             else:
-                positive_points.append(
-                    Argument(
-                        text=(
-                            f"Eligible {src_type} report {src_id} notes "
-                            "current business developments."
-                        ),
-                        claim_ids=[f"NM-{idx:02d}"],
-                        evidence_refs=[ref],
-                        claim_type="INTERPRETATION",
-                        is_inference=True,
-                    )
+                passage_lower = f"{p.get('snippet', '')} {p.get('text', '')}".lower()
+                neg_cues = (
+                    "decline",
+                    "drop",
+                    "loss",
+                    "delay",
+                    "halt",
+                    "fire",
+                    "shortfall",
+                    "downgrade",
+                    "probe",
+                    "default",
+                    "penalty",
+                    "hike",
+                    "inflation",
+                    "squeeze",
+                    "compression",
+                    "weak",
+                    "risk",
                 )
+                if any(cue in passage_lower for cue in neg_cues):
+                    negative_points.append(
+                        Argument(
+                            text=(
+                                f"Eligible {src_type} report {src_id} highlights operational or "
+                                "margin headwinds."
+                            ),
+                            claim_ids=[f"NM-{idx:02d}"],
+                            evidence_refs=[ref],
+                            claim_type="RISK",
+                            is_inference=True,
+                        )
+                    )
+                else:
+                    positive_points.append(
+                        Argument(
+                            text=(
+                                f"Eligible {src_type} report {src_id} notes "
+                                "current business developments."
+                            ),
+                            claim_ids=[f"NM-{idx:02d}"],
+                            evidence_refs=[ref],
+                            claim_type="INTERPRETATION",
+                            is_inference=True,
+                        )
+                    )
 
         return AnalystOutput(
             agent_name="news_macro",

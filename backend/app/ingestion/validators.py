@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 from datetime import UTC, datetime
 
@@ -47,7 +48,17 @@ def validate_company_row(row: dict) -> CompanyRecord:
         raise ValueError("company_code is required")
     sector_raw = row.get("sector")
     sector = str(sector_raw).strip() if sector_raw not in (None, "") else None
-    metadata = row.get("metadata") if isinstance(row.get("metadata"), dict) else {}
+    raw_meta = row.get("metadata")
+    if isinstance(raw_meta, dict):
+        metadata = raw_meta
+    elif isinstance(raw_meta, str) and raw_meta.strip():
+        try:
+            parsed = json.loads(raw_meta)
+            metadata = parsed if isinstance(parsed, dict) else {}
+        except json.JSONDecodeError:
+            metadata = {}
+    else:
+        metadata = {}
     return CompanyRecord(company_code=code, sector=sector, metadata=metadata)
 
 

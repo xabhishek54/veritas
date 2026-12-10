@@ -28,6 +28,12 @@ interface AppShellProps {
 export function AppShell({ children }: AppShellProps) {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-slate-900 focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
+      >
+        Skip to main content
+      </a>
       <DisclaimerBanner />
 
       <div className="mx-auto flex max-w-7xl flex-col md:flex-row">
@@ -62,7 +68,9 @@ export function AppShell({ children }: AppShellProps) {
           </nav>
         </header>
 
-        <main className="min-w-0 flex-1 p-5 md:p-7">{children}</main>
+        <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 p-5 focus:outline-none md:p-7">
+          {children}
+        </main>
       </div>
     </div>
   );

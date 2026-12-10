@@ -12,50 +12,7 @@ data/
 *.xlsx
 *.parquet
 !backend/tests/fixtures/**
-
-# Python
-.venv/
-backend/.venv/
-__pycache__/
-*.py[cod]
-*$py.class
-*.egg-info/
-.pytest_cache/
-.ruff_cache/
-.mypy_cache/
-htmlcov/
-.coverage
-
-# Node / Frontend
-frontend/node_modules/
-frontend/dist/
-frontend/.vite/
-*.local
-
-# Database & logs
-*.sqlite
-*.sqlite3
-*.db
-*.log
-
-# OS / Editor
-.DS_Store
-Thumbs.db
-
-# Environment & secrets
-.env
-.env.*
-!.env.example
-backend/.env
-frontend/.env
-
-# Local datasets & restricted organiser files
-backend/data/
-data/
-*.csv
-*.xlsx
-*.parquet
-!backend/tests/fixtures/**
+!outputs/**
 
 # Python
 .venv/

@@ -2,13 +2,12 @@
 
 Ordered implementation plan derived from [`AGENTS.md`](AGENTS.md) and [`docs/`](docs/).
 
-## Phase 0 — Dataset Reconnaissance (Blocked on Organiser Files)
-- [ ] Obtain organiser dataset files and official competition handbook/rules.
-- [ ] Run `python -m app.ingestion.inspect_dataset` to inventory files, checksums, formats, columns, and sample rows.
-- [ ] Confirm cutoff timestamp (`MARKET_CUTOFF_AT`) and source-level availability timestamp semantics.
-- [ ] Confirm forecast horizon(s), benchmark/index definition, return convention, and trading calendar.
-- [ ] Confirm scoring rules (citation format, shocks delivery, evaluation protocol).
-- [ ] Record all resolved findings in `docs/14-decisions-and-open-questions.md`.
+## Phase 0 — Dataset Reconnaissance & Synthetic 50-Company Benchmark
+- [x] Check local machine and public hackathon links for official PromptWaves organiser dataset (confirmed unavailable publicly; recorded in `docs/14-decisions-and-open-questions.md`).
+- [x] Build deterministic 50-company anonymised clearly-labelled synthetic dataset (`app/ingestion/generate_synthetic_dataset.py` -> `backend/data/synthetic_nse_50/`, `synthetic-nse-50-v1`, `is_synthetic: true`, no external market data).
+- [x] Run `python -m app.ingestion.inspect_dataset ./data/synthetic_nse_50` and extend canonical CSV/JSONL ingestion (`ingest_canonical_csv_dir`) for companies, prices, documents, facts, news, and sealed outcomes.
+- [x] Document provisional cutoff (`2026-06-30T15:30:00Z`), 28-day horizon, and PromptWaves Handbook §3/§4.1 requirements in `docs/14-decisions-and-open-questions.md`.
+- [ ] Re-run `inspect_dataset` and add official adapters if organiser dataset drop is supplied later.
 
 ## Phase 1 — Foundation & Vertical Slice (Day 1)
 - [x] Create root continuity files (`IMPLEMENTATION_PLAN.md`, `PROGRESS.md`, `.env.example`, `docker-compose.yml`, `.gitignore`).
@@ -51,4 +50,5 @@ Ordered implementation plan derived from [`AGENTS.md`](AGENTS.md) and [`docs/`](
 - [x] Implement evaluation summary & decision replay services (`GET /api/v1/evaluations/summary`, `GET /api/v1/research/{run_id}/replay`) behind sealed-outcome boundary (`app/services/evaluation_service.py`).
 - [x] Implement `MarketShockPage.tsx` and `EvaluationPage.tsx` (`frontend/src/pages/`).
 - [x] Run full unit, integration, adversarial, and end-to-end test suite (33 backend pytest tests, ruff lint, 6 frontend Vitest tests, Vite build, live PostgreSQL API checks).
-- [ ] Finalise Phase 0 official dataset adapters & live browser demo walkthrough once organiser dataset drop is supplied.
+- [x] Implement **Live Judge Feed Injection** (`CUSTOM_FEED_ITEM`) in Market Shock Lab + batch runner & JSON/CSV export CLI (`app/ingestion/export_outputs.py` -> `outputs/`) + README AI coding assistant disclosure (Handbook §3/§4.1).
+- [ ] Swap in official organiser dataset files & optional live LLM key if supplied during judging.

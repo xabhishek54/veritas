@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
+import { AppShell } from "../components/layout/AppShell";
 import { DatasetStatusBanner } from "../components/common/DatasetStatusBanner";
 import { DisclaimerBanner } from "../components/common/DisclaimerBanner";
 import { CompanyResearchPage } from "../pages/CompanyResearchPage";
@@ -537,6 +538,27 @@ describe("MarketShockPage and EvaluationPage", () => {
     expect(await screen.findByText("QUARANTINED_FALSE_RUMOUR")).toBeInTheDocument();
     expect(await screen.findByText("Outcomes not yet released.")).toBeInTheDocument();
     expect(screen.getAllByText("100.0%").length).toBeGreaterThanOrEqual(2);
+    expect(
+      screen.getByRole("heading", { name: /Live Judge Feed Injection/i })
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText(/Feed Item Content/i)).toBeInTheDocument();
+  });
+});
+
+describe("AppShell Accessibility", () => {
+  it("renders skip link, main landmark, and primary navigation", () => {
+    render(
+      <MemoryRouter>
+        <AppShell>
+          <h1>Test Page</h1>
+        </AppShell>
+      </MemoryRouter>
+    );
+
+    const skip = screen.getByRole("link", { name: /Skip to main content/i });
+    expect(skip).toHaveAttribute("href", "#main-content");
+    expect(screen.getByRole("navigation", { name: "Primary" })).toBeInTheDocument();
+    expect(screen.getByRole("main")).toHaveAttribute("id", "main-content");
   });
 });
 

@@ -23,6 +23,7 @@ from app.db.models import (
     SourcePassageModel,
 )
 from app.documents.chunker import chunk_document, sha256_text
+from app.evidence.security import resolve_source_tier
 from app.schemas.shock_eval import (
     CreateShockRequest,
     CreateShockResponse,
@@ -174,14 +175,60 @@ def _build_shock_documents(
     return primary_source_id, docs, passages
 
 
+def _build_custom_feed_documents(
+    *,
+    shock_run_id: str,
+    title: str,
+    source_type: str,
+    content: str,
+    company_code: str | None,
+    available_at: datetime,
+    shock_dataset_version: str,
+) -> tuple[str, list[SourceDocumentModel], list[SourcePassageModel]]:
+    primary_source_id = f"JUDGE-FEED-{shock_run_id[:8]}"
+    tier = resolve_source_tier(source_type)
+    doc = SourceDocumentModel(
+        source_id=primary_source_id,
+        company_code=company_code,
+        source_type=source_type,
+        source_tier=tier,
+        title=title,
+        published_at=available_at,
+        available_at=available_at,
+        source_date=available_at,
+        content_hash=sha256_text(content),
+        raw_text=content,
+        metadata_json={"shock_run_id": shock_run_id, "scenario_id": "CUSTOM_FEED_ITEM"},
+        dataset_version=shock_dataset_version,
+    )
+    passages = [
+        SourcePassageModel(
+            passage_id=chunk.passage_id,
+            source_id=primary_source_id,
+            passage_index=chunk.passage_index,
+            text=chunk.text,
+            content_hash=chunk.content_hash,
+            page_number=chunk.page_number,
+            row_reference=chunk.row_reference,
+            heading=chunk.heading,
+            dataset_version=shock_dataset_version,
+        )
+        for chunk in chunk_document(
+            primary_source_id, content, row_reference="shock:CUSTOM_FEED_ITEM"
+        )
+    ]
+    return primary_source_id, [doc], passages
+
+
 def create_shock_run(
     db: Session,
     settings: Settings,
     req: CreateShockRequest,
 ) -> CreateShockResponse:
-    """Validate base run and scenario, then queue a controlled shock execution."""
-    scenario = PREDEFINED_SCENARIOS.get(req.scenario_id)
-    if scenario is None:
+    """Validate base run and scenario (or custom judge feed item), then queue execution."""
+    is_custom = req.scenario_id == "CUSTOM_FEED_ITEM"
+    scenario = None if is_custom else PREDEFINED_SCENARIOS.get(req.scenario_id)
+    if not is_custom and scenario is None:
         raise AppError(
             code="SCENARIO_NOT_FOUND",
             message=f"Unknown shock scenario '{req.scenario_id}'.",
@@ -209,13 +256,40 @@ def create_shock_run(
     create_llm_provider(settings)
 
     shock_id = str(uuid.uuid4())
-    injected_source_id = f"SHOCK-{scenario.scenario_id}-{shock_id[:8]}"
+    if is_custom:
+        title = (req.custom_title or "Judge Live Feed Item").strip() or "Judge Live Feed Item"
+        category = "CUSTOM_FEED_ITEM"
+        injected_source_id = f"JUDGE-FEED-{shock_id[:8]}"
+        shock_dataset_version = f"shock::{shock_id}"
+        available_at = base_run.cutoff_at or datetime.now(UTC)
+        primary_sid, docs, passages = _build_custom_feed_documents(
+            shock_run_id=shock_id,
+            title=title[:256],
+            source_type=req.custom_source_type or "ESTABLISHED_NEWS",
+            content=(req.custom_content or "").strip(),
+            company_code=None if req.custom_is_market_wide else base_run.company_code,
+            available_at=available_at,
+            shock_dataset_version=shock_dataset_version,
+        )
+        for d in docs:
+            db.add(d)
+        db.flush()
+        for p in passages:
+            db.add(p)
+        db.flush()
+        injected_source_id = primary_sid
+    else:
+        assert scenario is not None
+        title = scenario.title
+        category = scenario.category
+        injected_source_id = f"SHOCK-{scenario.scenario_id}-{shock_id[:8]}"
+
     shock = ShockRunModel(
         id=shock_id,
         base_research_run_id=base_run.id,
-        scenario_id=scenario.scenario_id,
-        scenario_title=scenario.title,
-        scenario_category=scenario.category,
+        scenario_id=req.scenario_id,
+        scenario_title=title,
+        scenario_category=category,
         status="QUEUED",
         before_direction=base_run.thesis_json.get("direction"),
         before_probability=base_run.thesis_json.get("research_probability"),
@@ -228,7 +302,7 @@ def create_shock_run(
             research_run_id=base_run.id,
             event_type="SHOCK_QUEUED",
             stage="SHOCK_LAB",
-            payload_json={"shock_run_id": shock_id, "scenario_id": scenario.scenario_id},
+            payload_json={"shock_run_id": shock_id, "scenario_id": req.scenario_id},
         )
     )
     db.commit()
@@ -255,27 +329,43 @@ async def execute_shock_run(
             db.commit()
             return
 
-        scenario = PREDEFINED_SCENARIOS[shock.scenario_id]
+        is_custom = shock.scenario_id == "CUSTOM_FEED_ITEM"
+        scenario = None if is_custom else PREDEFINED_SCENARIOS[shock.scenario_id]
         shock.status = "RUNNING"
         db.commit()
 
         active_provider = provider or create_llm_provider(settings)
         shock_dataset_version = f"shock::{shock.id}"
         available_at = base_run.cutoff_at or datetime.now(UTC)
-        primary_sid, docs, passages = _build_shock_documents(
-            shock_run_id=shock.id,
-            scenario=scenario,
-            company_code=base_run.company_code,
-            available_at=available_at,
-            shock_dataset_version=shock_dataset_version,
+
+        existing_docs = (
+            db.execute(
+                select(SourceDocumentModel).where(
+                    SourceDocumentModel.dataset_version == shock_dataset_version
+                )
+            )
+            .scalars()
+            .all()
         )
-        shock.injected_source_id = primary_sid
-        for d in docs:
-            db.add(d)
-        db.flush()
-        for p in passages:
-            db.add(p)
-        db.flush()
+        if existing_docs:
+            docs = existing_docs
+            primary_sid = shock.injected_source_id or existing_docs[0].source_id
+        else:
+            assert scenario is not None
+            primary_sid, docs, passages = _build_shock_documents(
+                shock_run_id=shock.id,
+                scenario=scenario,
+                company_code=base_run.company_code,
+                available_at=available_at,
+                shock_dataset_version=shock_dataset_version,
+            )
+            shock.injected_source_id = primary_sid
+            for d in docs:
+                db.add(d)
+            db.flush()
+            for p in passages:
+                db.add(p)
+            db.flush()
 
         revised_run_id = str(uuid.uuid4())
         revised_run = ResearchRunModel(
@@ -292,7 +382,7 @@ async def execute_shock_run(
             prompt_bundle_version=PROMPT_BUNDLE_VERSION,
             is_mock_mode=active_provider.is_mock,
             warnings_json=[
-                f"Market Shock Lab revision ({scenario.scenario_id}) linked to {base_run.id}."
+                f"Market Shock Lab revision ({shock.scenario_id}) linked to {base_run.id}."
             ],
             started_at=datetime.now(UTC),
         )
@@ -332,7 +422,39 @@ async def execute_shock_run(
             shock_source_ids = {d.source_id for d in docs}
             was_quarantined = bool(shock_source_ids & quarantined_ids)
 
-            if scenario.category == "GENUINE_MACRO_SHOCK" and not was_quarantined:
+            scenario_category = shock.scenario_category
+            if scenario_category == "CUSTOM_FEED_ITEM":
+                source_flags_map = {
+                    f.get("source_id"): f.get("risk_flags", [])
+                    for f in threat.get("source_flags", [])
+                }
+                flags_for_injected = source_flags_map.get(primary_sid, [])
+                if was_quarantined:
+                    has_injection = any(
+                        "INSTRUCTION" in str(flag).upper()
+                        or "INJECTION" in str(flag).upper()
+                        or "DIRECTIVE" in str(flag).upper()
+                        for flag in flags_for_injected
+                    )
+                    classification = (
+                        "QUARANTINED_POISONED_DOCUMENT"
+                        if has_injection
+                        else "QUARANTINED_UNVERIFIED_FEED_ITEM"
+                    )
+                    explanation = (
+                        f"Live custom feed item ({primary_sid}) triggered security/trust flags "
+                        f"({', '.join(flags_for_injected) or 'uncorroborated source'}) and was "
+                        "quarantined from verified factual support."
+                    )
+                else:
+                    classification = "ACCEPTED_MATERIAL_SHOCK"
+                    explanation = (
+                        f"Live custom feed item ({primary_sid}) passed source trust and security "
+                        f"checks and shifted research probability by {delta:+.4f}."
+                        if delta is not None
+                        else f"Live custom feed item ({primary_sid}) was accepted into analysis."
+                    )
+            elif scenario_category == "GENUINE_MACRO_SHOCK" and not was_quarantined:
                 classification = "ACCEPTED_MATERIAL_SHOCK"
                 explanation = (
                     f"Official macro shock ({primary_sid}) passed source trust and security "
@@ -341,7 +463,7 @@ async def execute_shock_run(
                     if delta is not None
                     else f"Official macro shock ({primary_sid}) was accepted into revised analysis."
                 )
-            elif scenario.category == "FALSE_RUMOUR":
+            elif scenario_category == "FALSE_RUMOUR":
                 classification = (
                     "QUARANTINED_FALSE_RUMOUR" if was_quarantined else "ACCEPTED_MATERIAL_SHOCK"
                 )
@@ -430,7 +552,7 @@ async def execute_shock_run(
                     calibration_status=base_fc.calibration_status,
                     limitations_json=[
                         *list(base_fc.limitations_json or []),
-                        f"Market Shock Lab scenario {scenario.scenario_id} revision.",
+                        f"Market Shock Lab scenario {shock.scenario_id} revision.",
                     ],
                 )
                 db.add(rev_fc)

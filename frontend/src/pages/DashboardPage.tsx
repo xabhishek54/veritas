@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { DatasetStatusBanner } from "../components/common/DatasetStatusBanner";
 import { fetchCompanies, fetchDatasetStatus } from "../services/companiesApi";
@@ -6,14 +7,21 @@ import { fetchLatestPortfolio } from "../services/forecastPortfolioApi";
 import { fetchResearchRuns } from "../services/researchApi";
 
 export function DashboardPage() {
+  const [companySearch, setCompanySearch] = useState("");
+
   const statusQuery = useQuery({
     queryKey: ["dataset-status"],
     queryFn: fetchDatasetStatus,
   });
 
   const companiesQuery = useQuery({
-    queryKey: ["companies", "dashboard"],
-    queryFn: () => fetchCompanies({ limit: 20, offset: 0 }),
+    queryKey: ["companies", "dashboard", companySearch],
+    queryFn: () =>
+      fetchCompanies({
+        search: companySearch.trim() || undefined,
+        limit: 50,
+        offset: 0,
+      }),
   });
 
   const runsQuery = useQuery({
@@ -43,16 +51,36 @@ export function DashboardPage() {
       />
 
       <section className="rounded-md border border-slate-200 bg-white p-5 shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-semibold text-slate-950">
-            Imported Anonymised Companies
-          </h2>
-          <Link
-            to="/research"
-            className="text-sm font-medium text-slate-800 underline underline-offset-4 hover:text-slate-950"
-          >
-            Open Company Research
-          </Link>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-semibold text-slate-950">
+              Imported Anonymised Companies
+            </h2>
+            {companiesQuery.data && (
+              <p className="text-xs text-slate-500">
+                Showing {companiesQuery.data.items.length} of {companiesQuery.data.total} companies
+              </p>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <label htmlFor="dashboard-company-search" className="sr-only">
+              Search anonymised companies
+            </label>
+            <input
+              id="dashboard-company-search"
+              type="search"
+              value={companySearch}
+              onChange={(e) => setCompanySearch(e.target.value)}
+              placeholder="Filter code or sector…"
+              className="rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+            />
+            <Link
+              to="/research"
+              className="text-sm font-medium text-slate-800 underline underline-offset-4 hover:text-slate-950"
+            >
+              Open Company Research
+            </Link>
+          </div>
         </div>
 
         {companiesQuery.isLoading && (

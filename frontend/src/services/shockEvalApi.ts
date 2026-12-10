@@ -18,6 +18,16 @@ export function fetchShockRuns(limit = 20): Promise<ShockRunListResponse> {
 export function startShockRun(payload: {
   research_run_id: string;
   scenario_id: string;
+  custom_title?: string;
+  custom_source_type?:
+    | "MACRO_RELEASE"
+    | "OFFICIAL_FILING"
+    | "ESTABLISHED_NEWS"
+    | "PUBLISHER"
+    | "SOCIAL_POST"
+    | "UNKNOWN";
+  custom_content?: string;
+  custom_is_market_wide?: boolean;
 }): Promise<CreateShockResponse> {
   return apiFetch<CreateShockResponse>("/shocks", {
     method: "POST",

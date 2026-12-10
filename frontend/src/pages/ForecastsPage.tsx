@@ -12,7 +12,7 @@ export function ForecastsPage() {
     queryFn: () =>
       fetchForecasts({
         company_code: companyFilter.trim() || undefined,
-        limit: 50,
+        limit: 100,
       }),
   });
 
@@ -41,7 +41,7 @@ export function ForecastsPage() {
             type="search"
             value={companyFilter}
             onChange={(e) => setCompanyFilter(e.target.value)}
-            placeholder="e.g. SYNTH_A01"
+            placeholder="e.g. COMPANY_A01"
             className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-900"
           />
         </div>

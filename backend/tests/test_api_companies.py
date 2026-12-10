@@ -9,6 +9,9 @@ def test_health_endpoint(seeded_client: TestClient) -> None:
     resp = seeded_client.get("/health")
     assert resp.status_code == 200
     assert resp.json() == {"status": "ok", "database": "ok"}
+    assert resp.headers["x-content-type-options"] == "nosniff"
+    assert resp.headers["x-frame-options"] == "DENY"
+    assert resp.headers["x-request-id"]
 
 
 def test_dataset_status_reports_synthetic_fixture(seeded_client: TestClient) -> None:

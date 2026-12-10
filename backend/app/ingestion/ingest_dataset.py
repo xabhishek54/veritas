@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import sys
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -18,6 +19,7 @@ from app.db.models import (
     IngestionQuarantineModel,
     NewsItemModel,
     PriceObservationModel,
+    SealedOutcomeModel,
     SourceDocumentModel,
     SourcePassageModel,
 )
@@ -47,12 +49,16 @@ def ingest_canonical_rows(
     document_rows: list[dict] | None = None,
     financial_fact_rows: list[dict] | None = None,
     news_rows: list[dict] | None = None,
+    sealed_outcome_rows: list[dict] | None = None,
     is_synthetic: bool = False,
     files_manifest: list[dict] | None = None,
     source_label: str = "canonical_input",
 ) -> IngestionSummary:
-    """Validate and persist canonical companies, prices, documents, facts, and news."""
+    """Validate and persist canonical companies, prices, documents, facts, news, and sealed eval."""
     # Delete child tables in dependency order for idempotent re-ingestion of a dataset version.
+    db.execute(
+        delete(SealedOutcomeModel).where(SealedOutcomeModel.dataset_version == dataset_version)
+    )
     db.execute(delete(NewsItemModel).where(NewsItemModel.dataset_version == dataset_version))
     db.execute(
         delete(FinancialFactModel).where(FinancialFactModel.dataset_version == dataset_version)
@@ -184,7 +190,8 @@ def ingest_canonical_rows(
     for idx, raw_doc in enumerate(document_rows or [], start=1):
         source_id = str(raw_doc.get("source_id", "")).strip()
         raw_text = str(raw_doc.get("raw_text", ""))
-        company_code = raw_doc.get("company_code")
+        raw_comp = raw_doc.get("company_code")
+        company_code = str(raw_comp).strip() if raw_comp not in (None, "") else None
         if not source_id or not raw_text:
             quarantined_count += 1
             db.add(
@@ -344,10 +351,14 @@ def ingest_canonical_rows(
             if raw_news.get("available_at") not in (None, "")
             else pub_at
         )
+        raw_news_comp = raw_news.get("company_code")
+        news_company_code = (
+            str(raw_news_comp).strip() if raw_news_comp not in (None, "") else None
+        )
         db.add(
             NewsItemModel(
                 item_id=item_id,
-                company_code=raw_news.get("company_code"),
+                company_code=news_company_code,
                 published_at=pub_at,
                 available_at=avail_at,
                 headline=raw_news.get("headline"),
@@ -357,6 +368,42 @@ def ingest_canonical_rows(
                 source_id=source_id,
                 metadata_json=raw_news.get("metadata") or {},
                 dataset_version=dataset_version,
+            )
+        )
+
+    for idx, raw_outcome in enumerate(sealed_outcome_rows or [], start=1):
+        code = str(raw_outcome.get("company_code", "")).strip()
+        if not code or code not in known_companies:
+            quarantined_count += 1
+            db.add(
+                IngestionQuarantineModel(
+                    dataset_version=dataset_version,
+                    source_file=source_label,
+                    row_reference=f"sealed_outcome_row_{idx}",
+                    record_type="sealed_outcome",
+                    reason=f"Missing or unknown company_code: {code!r}",
+                    raw_payload={k: str(v)[:200] for k, v in raw_outcome.items()},
+                )
+            )
+            continue
+
+        auth_raw = raw_outcome.get("is_authorized", True)
+        if isinstance(auth_raw, str):
+            is_auth = auth_raw.strip().lower() in {"1", "true", "yes"}
+        else:
+            is_auth = bool(auth_raw)
+
+        db.add(
+            SealedOutcomeModel(
+                company_code=code,
+                dataset_version=dataset_version,
+                origin_at=parse_utc_datetime(raw_outcome["origin_at"]),
+                horizon_days=int(raw_outcome["horizon_days"]),
+                company_return=float(raw_outcome["company_return"]),
+                benchmark_return=float(raw_outcome["benchmark_return"]),
+                outcome=int(raw_outcome["outcome"]),
+                is_authorized=is_auth,
+                source_label=str(raw_outcome.get("source_label") or source_label),
             )
         )
 
@@ -597,14 +644,29 @@ def build_synthetic_demo_rows() -> (
     return cutoff_at, companies, price_rows, document_rows, financial_fact_rows, news_rows
 
 
+def _read_csv_rows(path: Path) -> list[dict]:
+    with path.open("r", encoding="utf-8", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def _read_jsonl_rows(path: Path) -> list[dict]:
+    rows: list[dict] = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        text = line.strip()
+        if text:
+            rows.append(json.loads(text))
+    return rows
+
+
 def ingest_canonical_csv_dir(
     db: Session,
     *,
     dataset_dir: Path,
-    dataset_version: str,
-    cutoff_at: datetime | None,
+    dataset_version: str | None = None,
+    cutoff_at: datetime | None = None,
+    is_synthetic: bool | None = None,
 ) -> IngestionSummary:
-    """Ingest canonical companies.csv and prices.csv if supplied in dataset_dir."""
+    """Ingest canonical dataset files (companies, prices, and optional evidence/eval files)."""
     companies_csv = dataset_dir / "companies.csv"
     prices_csv = dataset_dir / "prices.csv"
     if not companies_csv.exists() or not prices_csv.exists():
@@ -613,10 +675,21 @@ def ingest_canonical_csv_dir(
             "Run app.ingestion.inspect_dataset first to inspect organiser files."
         )
 
-    with companies_csv.open("r", encoding="utf-8", newline="") as f:
-        company_rows = list(csv.DictReader(f))
-    with prices_csv.open("r", encoding="utf-8", newline="") as f:
-        price_rows = list(csv.DictReader(f))
+    manifest_data: dict = {}
+    manifest_path = dataset_dir / "manifest.json"
+    if manifest_path.exists():
+        manifest_data = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+    resolved_version = dataset_version or str(manifest_data.get("dataset_version") or "dataset-v1")
+    resolved_cutoff = cutoff_at
+    if resolved_cutoff is None and manifest_data.get("cutoff_at"):
+        resolved_cutoff = parse_utc_datetime(manifest_data["cutoff_at"])
+    resolved_synthetic = (
+        is_synthetic if is_synthetic is not None else bool(manifest_data.get("is_synthetic", False))
+    )
+
+    company_rows = _read_csv_rows(companies_csv)
+    price_rows = _read_csv_rows(prices_csv)
 
     files_manifest = [
         {
@@ -633,13 +706,80 @@ def ingest_canonical_csv_dir(
         },
     ]
 
+    document_rows: list[dict] | None = None
+    docs_jsonl = dataset_dir / "documents.jsonl"
+    docs_csv = dataset_dir / "documents.csv"
+    if docs_jsonl.exists():
+        document_rows = _read_jsonl_rows(docs_jsonl)
+        files_manifest.append(
+            {
+                "path": docs_jsonl.name,
+                "sha256": compute_sha256(docs_jsonl),
+                "adapter": "canonical_documents_jsonl",
+                "record_count": len(document_rows),
+            }
+        )
+    elif docs_csv.exists():
+        document_rows = _read_csv_rows(docs_csv)
+        files_manifest.append(
+            {
+                "path": docs_csv.name,
+                "sha256": compute_sha256(docs_csv),
+                "adapter": "canonical_documents_csv",
+                "record_count": len(document_rows),
+            }
+        )
+
+    fact_rows: list[dict] | None = None
+    facts_csv = dataset_dir / "financial_facts.csv"
+    if facts_csv.exists():
+        fact_rows = _read_csv_rows(facts_csv)
+        files_manifest.append(
+            {
+                "path": facts_csv.name,
+                "sha256": compute_sha256(facts_csv),
+                "adapter": "canonical_financial_facts_csv",
+                "record_count": len(fact_rows),
+            }
+        )
+
+    news_rows: list[dict] | None = None
+    news_csv = dataset_dir / "news_items.csv"
+    if news_csv.exists():
+        news_rows = _read_csv_rows(news_csv)
+        files_manifest.append(
+            {
+                "path": news_csv.name,
+                "sha256": compute_sha256(news_csv),
+                "adapter": "canonical_news_items_csv",
+                "record_count": len(news_rows),
+            }
+        )
+
+    sealed_rows: list[dict] | None = None
+    sealed_csv = dataset_dir / "sealed_outcomes.csv"
+    if sealed_csv.exists():
+        sealed_rows = _read_csv_rows(sealed_csv)
+        files_manifest.append(
+            {
+                "path": sealed_csv.name,
+                "sha256": compute_sha256(sealed_csv),
+                "adapter": "canonical_sealed_outcomes_csv",
+                "record_count": len(sealed_rows),
+            }
+        )
+
     return ingest_canonical_rows(
         db,
-        dataset_version=dataset_version,
-        cutoff_at=cutoff_at,
+        dataset_version=resolved_version,
+        cutoff_at=resolved_cutoff,
         company_rows=company_rows,
         price_rows=price_rows,
-        is_synthetic=False,
+        document_rows=document_rows,
+        financial_fact_rows=fact_rows,
+        news_rows=news_rows,
+        sealed_outcome_rows=sealed_rows,
+        is_synthetic=resolved_synthetic,
         files_manifest=files_manifest,
         source_label=str(dataset_dir),
     )
@@ -650,14 +790,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--synthetic-demo",
         action="store_true",
-        help="Load explicitly-labelled synthetic fixture data for vertical-slice verification.",
+        help="Load explicitly-labelled 2-company synthetic fixture data.",
+    )
+    parser.add_argument(
+        "--synthetic-50",
+        action="store_true",
+        help="Generate and ingest the 50-company anonymised synthetic benchmark dataset.",
     )
     parser.add_argument("--dataset-dir", type=str, default=None, help="Canonical CSV directory.")
     parser.add_argument(
         "--dataset-version",
         type=str,
-        default="synthetic-demo-v1",
-        help="Dataset version label.",
+        default=None,
+        help="Dataset version label (defaults to manifest.json or synthetic fixture version).",
     )
     args = parser.parse_args(argv)
 
@@ -667,7 +812,7 @@ def main(argv: list[str] | None = None) -> int:
             cutoff_at, companies, prices, docs, facts, news = build_synthetic_demo_rows()
             summary = ingest_canonical_rows(
                 db,
-                dataset_version=args.dataset_version,
+                dataset_version=args.dataset_version or "synthetic-demo-v1",
                 cutoff_at=cutoff_at,
                 company_rows=companies,
                 price_rows=prices,
@@ -688,12 +833,30 @@ def main(argv: list[str] | None = None) -> int:
             print(summary.model_dump_json(indent=2))
             return 0
 
+        if args.synthetic_50:
+            from app.ingestion.generate_synthetic_dataset import (
+                DEFAULT_OUTPUT_DIR,
+                generate_synthetic_dataset,
+            )
+
+            target_dir = (
+                Path(args.dataset_dir).resolve() if args.dataset_dir else DEFAULT_OUTPUT_DIR
+            )
+            generate_synthetic_dataset(target_dir)
+            summary = ingest_canonical_csv_dir(
+                db,
+                dataset_dir=target_dir,
+                dataset_version=args.dataset_version,
+                is_synthetic=True,
+            )
+            print(summary.model_dump_json(indent=2))
+            return 0
+
         if args.dataset_dir:
             summary = ingest_canonical_csv_dir(
                 db,
                 dataset_dir=Path(args.dataset_dir),
                 dataset_version=args.dataset_version,
-                cutoff_at=None,
             )
             print(summary.model_dump_json(indent=2))
             return 0

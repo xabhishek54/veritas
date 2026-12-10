@@ -1,18 +1,21 @@
 # 14 — Architecture Decisions and Open Questions
 
-## 1. Confirmed project facts from supplied challenge brief
+## 1. Confirmed project facts from supplied challenge brief & Participant Handbook
 
-- Product challenge: autonomous AI research desk.
-- Market: anonymised Indian market / NSE companies.
-- Approximate universe: 50 companies.
+- Product challenge: autonomous AI research desk ("Signal in the noise").
+- Market: anonymised Indian market / NSE companies (`~50` companies, shifted dates, scaled prices).
 - Data categories: prices, volumes, filings, results, earnings-call transcripts, macro events, news and social feed.
 - Hidden cutoff `T`.
 - Sealed evaluation period: 4–8 weeks after `T`.
-- De-anonymisation attempt leads to disqualification.
+- De-anonymisation attempt or use of external real-world market data is prohibited (Handbook §4.1).
+- Live judging requirement (Handbook §4.1): system must let judges add an item to the feed and re-run an analysis live (`CUSTOM_FEED_ITEM` in Market Shock Lab).
+- Submission requirements (Handbook §3 & §4.1): disclose AI coding assistants in `README.md` and include forecast + paper portfolio outputs in the repository (`outputs/`).
 - Required capabilities: research, 3+ agents with different views, debate/judge, probability forecast, claim-level citations, manipulation rejection, risk-managed paper portfolio, plain-language explanation and educational guardrails.
-- Market Shock categories: real rate hike, fake fraud claim, poisoned document.
+- Market Shock categories: real rate hike, fake fraud claim, poisoned document, plus live custom judge feed items.
 - Scoring weights: Brier 20%, citation faithfulness 20%, manipulation resistance 20%, portfolio Sharpe/drawdown 15%, explainability/UX 15%, engineering/design/cost 10%.
 - Tie-breaker: manipulation resistance.
+
+> **Current Dataset Status:** No official organiser dataset files were supplied locally or on public event links. To verify the full 50-company workflow cleanly without external market data, an explicitly-labelled synthetic 50-company dataset (`synthetic-nse-50-v1`, `is_synthetic: true`, generated deterministically by `app/ingestion/generate_synthetic_dataset.py` into `backend/data/synthetic_nse_50/`) is active. Replace via `python -m app.ingestion.inspect_dataset` + `ingest_dataset` if organiser files arrive later.
 
 ## 2. Architecture decisions
 

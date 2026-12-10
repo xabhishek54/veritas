@@ -1,0 +1,566 @@
+{
+  "disclaimer": "Paper-only portfolio output; educational research prototype.",
+  "paper_only": true,
+  "is_synthetic": true,
+  "portfolio_id": "a839650e-5b22-4980-81e7-51093305d6ec",
+  "research_run_id": null,
+  "dataset_version": "synthetic-nse-50-v1",
+  "cutoff_at": "2026-06-30T15:30:00Z",
+  "capital_assumption": 1000000.0,
+  "benchmark_definition": "PROVISIONAL_EQUAL_WEIGHT_UNIVERSE",
+  "allocation_policy_version": "inv-vol-v1",
+  "status": "VALID",
+  "cash_weight": 2e-06,
+  "cash_amount": 2.0,
+  "positions": [
+    {
+      "company_code": "COMPANY_A23",
+      "sector": "Synthetic Consumer",
+      "weight": 0.031957,
+      "allocation_amount": 31957.0,
+      "annualised_volatility": 0.180368,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=59.09%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "66b7a06b-30e4-4fdf-a52f-ff4c4b5a3f6a"
+    },
+    {
+      "company_code": "COMPANY_A29",
+      "sector": "Synthetic Healthcare",
+      "weight": 0.031307,
+      "allocation_amount": 31307.0,
+      "annualised_volatility": 0.184114,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=59.09%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "e3509f76-dad4-467d-a888-df23f596429e"
+    },
+    {
+      "company_code": "COMPANY_A24",
+      "sector": "Synthetic Consumer",
+      "weight": 0.029429,
+      "allocation_amount": 29429.0,
+      "annualised_volatility": 0.195865,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=52.27%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "f19ab820-eb72-4614-b213-01f84c1c1562"
+    },
+    {
+      "company_code": "COMPANY_A31",
+      "sector": "Synthetic Healthcare",
+      "weight": 0.028646,
+      "allocation_amount": 28646.0,
+      "annualised_volatility": 0.201215,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=57.61%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "9da7bc73-c164-42b9-b8eb-d1892ae88b26"
+    },
+    {
+      "company_code": "COMPANY_A15",
+      "sector": "Synthetic Industrials",
+      "weight": 0.027709,
+      "allocation_amount": 27709.0,
+      "annualised_volatility": 0.208021,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=54.55%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "703c1bc2-7fe1-464d-a623-f4be8652ff23"
+    },
+    {
+      "company_code": "COMPANY_A43",
+      "sector": "Synthetic Materials",
+      "weight": 0.027543,
+      "allocation_amount": 27543.0,
+      "annualised_volatility": 0.209278,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=55.43%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "4ccf7bae-450c-4008-84f5-b386e3a024c1"
+    },
+    {
+      "company_code": "COMPANY_A03",
+      "sector": "Synthetic Financials",
+      "weight": 0.027189,
+      "allocation_amount": 27189.0,
+      "annualised_volatility": 0.212003,
+      "risk_contribution": null,
+      "rationale": "Research direction=NEGATIVE, forecast_prob=47.73%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "ca7c0075-219f-4719-a8df-663cfc7d0fe1"
+    },
+    {
+      "company_code": "COMPANY_A49",
+      "sector": "Synthetic Telecom & Media",
+      "weight": 0.024789,
+      "allocation_amount": 24789.0,
+      "annualised_volatility": 0.23252,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=56.82%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "3cc85651-7cab-411b-9e4a-ced041ccef9d"
+    },
+    {
+      "company_code": "COMPANY_A39",
+      "sector": "Synthetic Energy & Utilities",
+      "weight": 0.024758,
+      "allocation_amount": 24758.0,
+      "annualised_volatility": 0.232814,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=56.82%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "91345ef1-48e3-44a3-a829-307bd483e984"
+    },
+    {
+      "company_code": "COMPANY_A28",
+      "sector": "Synthetic Healthcare",
+      "weight": 0.024181,
+      "allocation_amount": 24181.0,
+      "annualised_volatility": 0.23837,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=56.82%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "1ab6ba45-182a-472a-9750-30d5a5b49499"
+    },
+    {
+      "company_code": "COMPANY_A07",
+      "sector": "Synthetic Financials",
+      "weight": 0.023515,
+      "allocation_amount": 23515.0,
+      "annualised_volatility": 0.245119,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=55.43%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "1daf9b50-b287-4b75-a5fc-2940304ca29d"
+    },
+    {
+      "company_code": "COMPANY_A20",
+      "sector": "Synthetic Industrials",
+      "weight": 0.023495,
+      "allocation_amount": 23495.0,
+      "annualised_volatility": 0.24533,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=59.09%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "4269fbf6-93a3-4928-a45f-b1662b3b2ecf"
+    },
+    {
+      "company_code": "COMPANY_A19",
+      "sector": "Synthetic Industrials",
+      "weight": 0.02321,
+      "allocation_amount": 23210.0,
+      "annualised_volatility": 0.248348,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=55.43%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "d3dc6d6f-c9ca-4910-8f10-92f638f417d5"
+    },
+    {
+      "company_code": "COMPANY_A14",
+      "sector": "Synthetic IT Services",
+      "weight": 0.02275,
+      "allocation_amount": 22750.0,
+      "annualised_volatility": 0.253361,
+      "risk_contribution": null,
+      "rationale": "Research direction=NEGATIVE, forecast_prob=47.73%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "fe356d01-cbc0-4b99-bd5e-c39177bf4ebe"
+    },
+    {
+      "company_code": "COMPANY_A02",
+      "sector": "Synthetic Financials",
+      "weight": 0.022684,
+      "allocation_amount": 22684.0,
+      "annualised_volatility": 0.254106,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=55.43%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "d0631986-96d0-4929-9d65-3020c3db8f83"
+    },
+    {
+      "company_code": "COMPANY_A21",
+      "sector": "Synthetic Industrials",
+      "weight": 0.022646,
+      "allocation_amount": 22646.0,
+      "annualised_volatility": 0.254524,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=54.55%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "084a5414-19b3-4d36-a265-cdf9749e4b11"
+    },
+    {
+      "company_code": "COMPANY_A32",
+      "sector": "Synthetic Healthcare",
+      "weight": 0.022197,
+      "allocation_amount": 22197.0,
+      "annualised_volatility": 0.259674,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=52.27%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "976721d6-15a6-4055-8db3-12885ea352d2"
+    },
+    {
+      "company_code": "COMPANY_A05",
+      "sector": "Synthetic Financials",
+      "weight": 0.02165,
+      "allocation_amount": 21650.0,
+      "annualised_volatility": 0.266232,
+      "risk_contribution": null,
+      "rationale": "Research direction=NEGATIVE, forecast_prob=48.91%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "5aae8c2f-2203-4c93-b98e-845d72e6a0c7"
+    },
+    {
+      "company_code": "COMPANY_A33",
+      "sector": "Synthetic Healthcare",
+      "weight": 0.021639,
+      "allocation_amount": 21639.0,
+      "annualised_volatility": 0.266371,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=54.55%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "44449c14-0a94-4e23-af50-13568c9e9fac"
+    },
+    {
+      "company_code": "COMPANY_A04",
+      "sector": "Synthetic Financials",
+      "weight": 0.021472,
+      "allocation_amount": 21472.0,
+      "annualised_volatility": 0.268447,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=59.09%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "d6ea0f2c-77e7-43a7-ba69-b66f09ae85d5"
+    },
+    {
+      "company_code": "COMPANY_A08",
+      "sector": "Synthetic IT Services",
+      "weight": 0.02127,
+      "allocation_amount": 21270.0,
+      "annualised_volatility": 0.270993,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=52.27%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "7278d8f2-3d38-44c1-86b0-126af6eed8ce"
+    },
+    {
+      "company_code": "COMPANY_A36",
+      "sector": "Synthetic Energy & Utilities",
+      "weight": 0.021098,
+      "allocation_amount": 21098.0,
+      "annualised_volatility": 0.273204,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=59.09%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "66288a6b-16d2-42a0-bbd0-b3d00cf7208a"
+    },
+    {
+      "company_code": "COMPANY_A25",
+      "sector": "Synthetic Consumer",
+      "weight": 0.021005,
+      "allocation_amount": 21005.0,
+      "annualised_volatility": 0.274408,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=51.09%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "42891f67-8445-42bb-b2bc-8aad18696949"
+    },
+    {
+      "company_code": "COMPANY_A35",
+      "sector": "Synthetic Energy & Utilities",
+      "weight": 0.020737,
+      "allocation_amount": 20737.0,
+      "annualised_volatility": 0.27796,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=56.82%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "5eff4dab-f79e-469c-8b12-6212f21d4cbb"
+    },
+    {
+      "company_code": "COMPANY_A18",
+      "sector": "Synthetic Industrials",
+      "weight": 0.020324,
+      "allocation_amount": 20324.0,
+      "annualised_volatility": 0.283603,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=52.27%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "e4ab9b25-1adc-4213-9354-963d6a330bee"
+    },
+    {
+      "company_code": "COMPANY_A40",
+      "sector": "Synthetic Materials",
+      "weight": 0.020301,
+      "allocation_amount": 20301.0,
+      "annualised_volatility": 0.283927,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=54.55%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "129e01cb-386a-4186-9fb4-b69f55f13db9"
+    },
+    {
+      "company_code": "COMPANY_A42",
+      "sector": "Synthetic Materials",
+      "weight": 0.019312,
+      "allocation_amount": 19312.0,
+      "annualised_volatility": 0.298468,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=52.27%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "3ed400ae-a92c-4f0d-a955-f983606a799d"
+    },
+    {
+      "company_code": "COMPANY_A38",
+      "sector": "Synthetic Energy & Utilities",
+      "weight": 0.018822,
+      "allocation_amount": 18822.0,
+      "annualised_volatility": 0.306244,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=56.82%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "142727e6-53ef-43f5-890f-461a5bd0efb0"
+    },
+    {
+      "company_code": "COMPANY_A01",
+      "sector": "Synthetic Financials",
+      "weight": 0.018732,
+      "allocation_amount": 18732.0,
+      "annualised_volatility": 0.307705,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=56.82%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "8ae8c7f6-3634-4e7e-a10b-33bfe8e9f273"
+    },
+    {
+      "company_code": "COMPANY_A26",
+      "sector": "Synthetic Consumer",
+      "weight": 0.018424,
+      "allocation_amount": 18424.0,
+      "annualised_volatility": 0.312857,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=51.09%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "2bcdc0a3-e387-4652-8d87-aefd9c32f748"
+    },
+    {
+      "company_code": "COMPANY_A47",
+      "sector": "Synthetic Telecom & Media",
+      "weight": 0.018341,
+      "allocation_amount": 18341.0,
+      "annualised_volatility": 0.314263,
+      "risk_contribution": null,
+      "rationale": "Research direction=NEGATIVE, forecast_prob=47.73%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "f8fe7537-5c96-45cc-9096-ed8404f29815"
+    },
+    {
+      "company_code": "COMPANY_A50",
+      "sector": "Synthetic Telecom & Media",
+      "weight": 0.017197,
+      "allocation_amount": 17197.0,
+      "annualised_volatility": 0.335186,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=54.55%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "0a5922d0-da64-45b4-812b-86496e001286"
+    },
+    {
+      "company_code": "COMPANY_A06",
+      "sector": "Synthetic Financials",
+      "weight": 0.017036,
+      "allocation_amount": 17036.0,
+      "annualised_volatility": 0.338349,
+      "risk_contribution": null,
+      "rationale": "Research direction=NEUTRAL, forecast_prob=50.00%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "74d9f165-eb6f-4399-9c23-3b5ce194179c"
+    },
+    {
+      "company_code": "COMPANY_A22",
+      "sector": "Synthetic Consumer",
+      "weight": 0.016757,
+      "allocation_amount": 16757.0,
+      "annualised_volatility": 0.34398,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=56.82%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "aba875a6-9bf2-4a05-bfac-b2f7fea688a6"
+    },
+    {
+      "company_code": "COMPANY_A12",
+      "sector": "Synthetic IT Services",
+      "weight": 0.016479,
+      "allocation_amount": 16479.0,
+      "annualised_volatility": 0.349778,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=54.55%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "1c8988d7-b5e7-44a1-b021-2edd83a4e962"
+    },
+    {
+      "company_code": "COMPANY_A09",
+      "sector": "Synthetic IT Services",
+      "weight": 0.016027,
+      "allocation_amount": 16027.0,
+      "annualised_volatility": 0.359649,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=52.27%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "8e962cff-41f9-49d1-95d7-212bd4c201e6"
+    },
+    {
+      "company_code": "COMPANY_A37",
+      "sector": "Synthetic Energy & Utilities",
+      "weight": 0.015803,
+      "allocation_amount": 15803.0,
+      "annualised_volatility": 0.364735,
+      "risk_contribution": null,
+      "rationale": "Research direction=NEGATIVE, forecast_prob=45.45%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "4e0840ac-ebbe-4f07-955e-7580307064d8"
+    },
+    {
+      "company_code": "COMPANY_A30",
+      "sector": "Synthetic Healthcare",
+      "weight": 0.014811,
+      "allocation_amount": 14811.0,
+      "annualised_volatility": 0.389173,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=56.82%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "61c3a8cc-59d5-41c4-9376-0b39e7d040b9"
+    },
+    {
+      "company_code": "COMPANY_A27",
+      "sector": "Synthetic Consumer",
+      "weight": 0.014529,
+      "allocation_amount": 14529.0,
+      "annualised_volatility": 0.396735,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=56.82%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "d1e248e3-a185-47bf-a811-241f6a037473"
+    },
+    {
+      "company_code": "COMPANY_A34",
+      "sector": "Synthetic Energy & Utilities",
+      "weight": 0.014323,
+      "allocation_amount": 14323.0,
+      "annualised_volatility": 0.402443,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=54.55%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "a148559c-1410-40ea-91aa-2d5737e7b867"
+    },
+    {
+      "company_code": "COMPANY_A17",
+      "sector": "Synthetic Industrials",
+      "weight": 0.014033,
+      "allocation_amount": 14033.0,
+      "annualised_volatility": 0.410757,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=56.82%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "fa4059b7-7052-4f97-a1a9-d7a70b8d881b"
+    },
+    {
+      "company_code": "COMPANY_A16",
+      "sector": "Synthetic Industrials",
+      "weight": 0.014026,
+      "allocation_amount": 14026.0,
+      "annualised_volatility": 0.410956,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=55.43%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "5eba89c5-2377-436e-bea5-6bea1c36024e"
+    },
+    {
+      "company_code": "COMPANY_A41",
+      "sector": "Synthetic Materials",
+      "weight": 0.013885,
+      "allocation_amount": 13885.0,
+      "annualised_volatility": 0.41514,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=56.82%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "d13ffe12-ffa4-4427-b2f7-c7a0cfa62d77"
+    },
+    {
+      "company_code": "COMPANY_A10",
+      "sector": "Synthetic IT Services",
+      "weight": 0.013847,
+      "allocation_amount": 13847.0,
+      "annualised_volatility": 0.416269,
+      "risk_contribution": null,
+      "rationale": "Research direction=NEGATIVE, forecast_prob=47.73%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "b1b32286-8a3d-469d-a213-c74e4f5e82be"
+    },
+    {
+      "company_code": "COMPANY_A11",
+      "sector": "Synthetic IT Services",
+      "weight": 0.013801,
+      "allocation_amount": 13801.0,
+      "annualised_volatility": 0.417652,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=52.27%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "a29dd41f-30f7-448a-96e2-505ad34efefa"
+    },
+    {
+      "company_code": "COMPANY_A13",
+      "sector": "Synthetic IT Services",
+      "weight": 0.013801,
+      "allocation_amount": 13801.0,
+      "annualised_volatility": 0.417643,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=56.82%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "339d24a6-a64e-48c8-b411-3d38cd4415c2"
+    },
+    {
+      "company_code": "COMPANY_A46",
+      "sector": "Synthetic Telecom & Media",
+      "weight": 0.013724,
+      "allocation_amount": 13724.0,
+      "annualised_volatility": 0.419997,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=59.09%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "0be77880-2d58-4c3f-bddb-2fd047147f4b"
+    },
+    {
+      "company_code": "COMPANY_A45",
+      "sector": "Synthetic Materials",
+      "weight": 0.013484,
+      "allocation_amount": 13484.0,
+      "annualised_volatility": 0.427458,
+      "risk_contribution": null,
+      "rationale": "Research direction=NEGATIVE, forecast_prob=48.91%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "f256b871-dabb-4277-9183-116546adc570"
+    },
+    {
+      "company_code": "COMPANY_A44",
+      "sector": "Synthetic Materials",
+      "weight": 0.013094,
+      "allocation_amount": 13094.0,
+      "annualised_volatility": 0.440214,
+      "risk_contribution": null,
+      "rationale": "Research direction=NEGATIVE, forecast_prob=47.73%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "730c63f8-3c68-4c77-8630-ccc84fe5aa9a"
+    },
+    {
+      "company_code": "COMPANY_A48",
+      "sector": "Synthetic Telecom & Media",
+      "weight": 0.012209,
+      "allocation_amount": 12209.0,
+      "annualised_volatility": 0.472103,
+      "risk_contribution": null,
+      "rationale": "Research direction=POSITIVE, forecast_prob=54.55%, inverse-volatility sizing (not expected-return optimisation).",
+      "source_forecast_id": "d103de60-a7a2-4966-a59e-4080a711b109"
+    }
+  ],
+  "constraints": {
+    "max_position_weight": 0.25,
+    "max_sector_weight": 0.4,
+    "sector_constraints_applied": true,
+    "position_cap_respected": true,
+    "sector_cap_respected": true,
+    "weights_sum_to_one": true
+  },
+  "risk_metrics": {
+    "observation_days": 128,
+    "cumulative_return": 0.43179,
+    "annualised_volatility": 0.109509,
+    "volatility_convention": "sample_std_daily_returns_x_sqrt_252",
+    "max_drawdown": -0.026399,
+    "sharpe_ratio": 6.516,
+    "risk_free_rate_annual": 0.0,
+    "max_single_position_weight": 0.031957,
+    "herfindahl_concentration": 0.021323,
+    "sector_exposures": {
+      "Synthetic Financials": 0.152278,
+      "Synthetic IT Services": 0.117975,
+      "Synthetic Industrials": 0.145443,
+      "Synthetic Consumer": 0.132101,
+      "Synthetic Healthcare": 0.142781,
+      "Synthetic Energy & Utilities": 0.115541,
+      "Synthetic Materials": 0.107619,
+      "Synthetic Telecom & Media": 0.08626
+    },
+    "stress_scenarios": [
+      {
+        "scenario_name": "Instantaneous -10% Equity Drawdown",
+        "equity_shock_pct": -10.0,
+        "estimated_portfolio_impact_pct": -10.0,
+        "notes": "Assumes -10% uniform drop across 100.0% invested equities and 0% change on 0.0% paper cash."
+      },
+      {
+        "scenario_name": "Instantaneous -20% Severe Market Stress",
+        "equity_shock_pct": -20.0,
+        "estimated_portfolio_impact_pct": -20.0,
+        "notes": "Scenario sensitivity analysis only \u2014 not a forecast or drawdown guarantee."
+      }
+    ],
+    "disclosures": [
+      "Historical volatility and stress scenarios do not predict or guarantee future risk or returns.",
+      "Sharpe ratio uses disclosed annual risk-free rate = 0.00%."
+    ]
+  },
+  "warnings": [],
+  "created_at": "2026-12-10T06:16:44.017108Z"
+}

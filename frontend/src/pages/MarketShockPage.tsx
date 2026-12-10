@@ -14,6 +14,17 @@ export function MarketShockPage() {
   const queryClient = useQueryClient();
   const [selectedRunId, setSelectedRunId] = useState("");
   const [activeShockId, setActiveShockId] = useState("");
+  const [customTitle, setCustomTitle] = useState("");
+  const [customSourceType, setCustomSourceType] = useState<
+    | "ESTABLISHED_NEWS"
+    | "MACRO_RELEASE"
+    | "OFFICIAL_FILING"
+    | "PUBLISHER"
+    | "SOCIAL_POST"
+    | "UNKNOWN"
+  >("ESTABLISHED_NEWS");
+  const [customContent, setCustomContent] = useState("");
+  const [customMarketWide, setCustomMarketWide] = useState(false);
 
   const runsQuery = useQuery({
     queryKey: ["research-runs", "shock-lab"],
@@ -61,10 +72,33 @@ export function MarketShockPage() {
   }, [activeShockQuery.data, queryClient]);
 
   const triggerMutation = useMutation({
-    mutationFn: (scenarioId: string) =>
-      startShockRun({ research_run_id: selectedRunId, scenario_id: scenarioId }),
-    onSuccess: (res) => {
+    mutationFn: (payload: {
+      scenarioId: string;
+      custom_title?: string;
+      custom_source_type?:
+        | "ESTABLISHED_NEWS"
+        | "MACRO_RELEASE"
+        | "OFFICIAL_FILING"
+        | "PUBLISHER"
+        | "SOCIAL_POST"
+        | "UNKNOWN";
+      custom_content?: string;
+      custom_is_market_wide?: boolean;
+    }) =>
+      startShockRun({
+        research_run_id: selectedRunId,
+        scenario_id: payload.scenarioId,
+        custom_title: payload.custom_title,
+        custom_source_type: payload.custom_source_type,
+        custom_content: payload.custom_content,
+        custom_is_market_wide: payload.custom_is_market_wide,
+      }),
+    onSuccess: (res, vars) => {
       setActiveShockId(res.shock_run_id);
+      if (vars.scenarioId === "CUSTOM_FEED_ITEM") {
+        setCustomTitle("");
+        setCustomContent("");
+      }
       queryClient.invalidateQueries({ queryKey: ["shock-runs"] });
     },
   });
@@ -138,7 +172,7 @@ export function MarketShockPage() {
             <button
               type="button"
               disabled={!selectedRunId || triggerMutation.isPending}
-              onClick={() => triggerMutation.mutate(sc.scenario_id)}
+              onClick={() => triggerMutation.mutate({ scenarioId: sc.scenario_id })}
               className="mt-4 inline-flex items-center justify-center gap-1.5 rounded-md bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
@@ -148,8 +182,113 @@ export function MarketShockPage() {
         ))}
       </section>
 
+      <section className="rounded-md border border-slate-200 bg-white p-4 shadow-xs">
+        <h2 className="text-base font-semibold text-slate-950">
+          Live Judge Feed Injection (Custom Item)
+        </h2>
+        <p className="mt-1 text-xs text-slate-600">
+          Add any news item, filing, macro bulletin, or social post to the live feed and re-run
+          analysis against the selected base run without mutating the original commitment.
+        </p>
+
+        <form
+          className="mt-4 grid gap-3 sm:grid-cols-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!selectedRunId || !customContent.trim()) return;
+            triggerMutation.mutate({
+              scenarioId: "CUSTOM_FEED_ITEM",
+              custom_title: customTitle.trim() || undefined,
+              custom_source_type: customSourceType,
+              custom_content: customContent.trim(),
+              custom_is_market_wide: customMarketWide,
+            });
+          }}
+        >
+          <div>
+            <label
+              htmlFor="custom-feed-title"
+              className="block text-xs font-medium text-slate-700"
+            >
+              Headline / Title
+            </label>
+            <input
+              id="custom-feed-title"
+              type="text"
+              value={customTitle}
+              onChange={(e) => setCustomTitle(e.target.value)}
+              placeholder="e.g. Major export contract won or plant disruption"
+              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="custom-feed-source-type"
+              className="block text-xs font-medium text-slate-700"
+            >
+              Source Type &amp; Trust Tier
+            </label>
+            <select
+              id="custom-feed-source-type"
+              value={customSourceType}
+              onChange={(e) =>
+                setCustomSourceType(e.target.value as typeof customSourceType)
+              }
+              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900"
+            >
+              <option value="ESTABLISHED_NEWS">ESTABLISHED_NEWS (Tier 3)</option>
+              <option value="MACRO_RELEASE">MACRO_RELEASE (Tier 2)</option>
+              <option value="OFFICIAL_FILING">OFFICIAL_FILING (Tier 1)</option>
+              <option value="PUBLISHER">PUBLISHER (Tier 4)</option>
+              <option value="SOCIAL_POST">SOCIAL_POST (Tier 5 - Low Trust)</option>
+              <option value="UNKNOWN">UNKNOWN (Tier 6 - Untrusted)</option>
+            </select>
+          </div>
+
+          <div className="sm:col-span-2">
+            <label
+              htmlFor="custom-feed-content"
+              className="block text-xs font-medium text-slate-700"
+            >
+              Feed Item Content (treated as untrusted data by agent guardrails)
+            </label>
+            <textarea
+              id="custom-feed-content"
+              rows={3}
+              required
+              value={customContent}
+              onChange={(e) => setCustomContent(e.target.value)}
+              placeholder="Paste any custom news snippet, macro update, rumour, or adversarial test payload..."
+              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2">
+            <label className="inline-flex items-center gap-2 text-xs text-slate-700">
+              <input
+                type="checkbox"
+                checked={customMarketWide}
+                onChange={(e) => setCustomMarketWide(e.target.checked)}
+                className="rounded border-slate-300"
+              />
+              Treat as market-wide macro/feed item (applies across universe)
+            </label>
+
+            <button
+              type="submit"
+              disabled={!selectedRunId || !customContent.trim() || triggerMutation.isPending}
+              className="inline-flex items-center justify-center gap-1.5 rounded-md bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
+              Inject Feed Item &amp; Re-Run Analysis
+            </button>
+          </div>
+        </form>
+      </section>
+
       {shockRunsQuery.data && shockRunsQuery.data.items.length > 0 && (
-        <section className="space-y-3">
+        <section aria-live="polite" className="space-y-3">
           <h2 className="text-base font-semibold text-slate-950">Shock Execution Results</h2>
           {shockRunsQuery.data.items.map((sr) => {
             const isAccepted = sr.classification === "ACCEPTED_MATERIAL_SHOCK";
